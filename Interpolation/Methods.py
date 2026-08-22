@@ -8,28 +8,29 @@ from numpy import linspace, concatenate, array
 import numpy as np
 import Solvers.algmethods as am
 
+#calculates linear interpolaion between every data point without using vectorization
 def linear(data,x_axis):
-    new_axis=[]
-    new_data=[]
+    new_axis=np.array([])
+    new_data=np.array([])
     for i in range(0, len(data)-1):
         x=linspace(x_axis[i],x_axis[i+1],10)
-        new_data.append((((x_axis[i+1]-x)*data[i]+(x-x_axis[i])*data[i+1])/(x_axis[i+1]-x_axis[i])))
-        new_axis.append(x)
-    return concatenate(new_data),concatenate(new_axis)
+        new_data = np.append(new_data,(((x_axis[i+1]-x)*data[i]+(x-x_axis[i])*data[i+1])/(x_axis[i+1]-x_axis[i])))
+        new_axis = np.append(new_axis, x)
+    return new_data,new_axis
 
 
 def linear_vector(data,x_axis,specific_point= None):
-    new_axis=[]
-    new_data=[]
+
     start_points=x_axis[:-1]
     end_points=x_axis[1:]      
+
     start_data=data[:-1]
     end_data=data[1:] 
 
     if specific_point is None:
         x=linspace(start_points,end_points,10)
         new_data=(((end_points-x)*start_data+(x-start_points)*end_data)/(end_points-start_points))
-        return new_data,x
+        return new_data, x
     else:
         idx = np.int_(np.floor((specific_point - x_axis[0]) / (x_axis[1] - x_axis[0]))) 
         new_data=(((x_axis[idx+1]-specific_point)*data[idx]+(specific_point-x_axis[idx])*data[idx+1])/(x_axis[idx+1]-x_axis[idx]))
@@ -51,9 +52,9 @@ def Lagrange(data,x_axis):
 
 
 
-#need to get to chapeter 6 cant use chapter 5 differenation as does not guarentee continunity
 def spline(data,x_axis,specific_point= None):
     varible=False
+    
     size=len(x_axis)
     #creating the matrix and vector to solve
     b_vec=np.zeros(size)

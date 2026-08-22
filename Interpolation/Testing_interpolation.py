@@ -14,7 +14,7 @@ x_axis = np.linspace(0, num_cycles, total_points, endpoint=False)
 data = np.sin(2 * np.pi * x_axis)
 
 
-linear,new_x_axis=md.spline(data,x_axis)
+linear,new_x_axis=md.linear_vector(data,x_axis)
 #poly,new_x_axis=md.Lagrange(data,x_axis)
 plt.plot(new_x_axis, linear)
 
