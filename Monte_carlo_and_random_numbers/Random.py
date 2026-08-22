@@ -7,6 +7,8 @@ import Interpolation.Methods as md
 
 from scipy.integrate import cumulative_trapezoid
 import numpy as np
+import scipy
+import matplotlib.pyplot as plt
 
 def congruential_gen(a,c,m,N):
     #Using 4 seeds to speed up appraoch using leapfrogging and vectorization
@@ -57,9 +59,94 @@ def Transformation(f,x_axis,N):
 
     #Might want to add other control functions after ive finished transformation method
 
-def Monte_min(f,strat_bounds, end_bounds):
-    volume=np.prod(np.abs(end_bounds)+np.abs(strat_bounds))
 
-def metropolis():
-    return
+x_axis=np.linspace(0,10,50)
+y_axis=np.linspace(0,10,50)
+
+#could gernerlise this by splitting up shapes into seperate shape masks, using importance smapling making points ith a different distrbution and creating a PDF to use in importnace smapling calculations
+def Monte_circle_int(radius,N):
+
+    random_x = np.random.uniform(0,radius*2,N)
+    random_y = np.random.uniform(0,radius*2,N)
+
+    mask=(random_x-radius)**2+(random_y-radius)**2<radius**2
+
+    accepted_x=random_x[mask]
+    accepted_y=random_y[mask]
+
+    prob=len(accepted_x)/len(random_x)
+    volume=prob*(radius*2)**2
+    sigma=np.sqrt(prob*(1-prob)/len(random_x))
+    return volume, sigma
+
+#vol, sig=Monte_circle_int(1,10)
+#print(vol, sig)
+
+
+
+def metropolis_thermo_shm(x_axis,temp):
+    #here x axis represents the position of the particle in x
+
+    #creating the starting position
+    random=np.random.uniform(x_axis[0],x_axis[-1])
+    cumsum=0
+
+
+    Energy=0.5*30*(x_axis-1e-11)**2
+    partition=np.trapezoid(np.exp(-Energy/(temp* scipy.constants.Boltzmann)),x_axis)
+    PDF=np.exp(-Energy/(temp* scipy.constants.Boltzmann))/partition
+
+
+    for i in range(0,500):
+        #creating my random walk step
+        x_step=random+np.random.uniform(-1e-12,1e-12)
+
+        #calculting my random points walks
+        E_random=0.5*30*(random-1e-11)**2
+        E_step=0.5*30*(x_step-1e-11)**2
+
+        P_random=np.exp(-E_random/(temp* scipy.constants.Boltzmann))/partition
+        p_step=np.exp(-E_step/(temp* scipy.constants.Boltzmann))/partition
+
+        if p_step>=P_random:
+            random=x_step
+        else:
+            p_acc=p_step/P_random
+            check=np.random.uniform(0,1)
+            if p_acc>check:
+                random=x_step
+
+    for i in range(0,10000):
+        #creating my random walk step
+        x_step=random+np.random.uniform(-1e-12,1e-12)
+
+        #calculting my random points walks
+        E_random=0.5*30*(random-1e-11)**2
+        E_step=0.5*30*(x_step-1e-11)**2
+
+        P_random=np.exp(-E_random/(temp* scipy.constants.Boltzmann))/partition
+        p_step=np.exp(-E_step/(temp* scipy.constants.Boltzmann))/partition
+
+        if p_step>=P_random:
+            random=x_step
+        else:
+            p_acc=p_step/P_random
+            check=np.random.uniform(0,1)
+            if p_acc>check:
+                random=x_step
+
+        cumsum+=random
+
+    plt.plot(x_axis,PDF)
+    plt.show()
+    #need to select a sample poit?
+
+
+    #seek the maxium of the PDF 
+        #IF the density of these points mateches the size of P ie like before then the average value of Q at these pints is the weighted integral of Q and the PDF
+
+    return cumsum/10000
+
+x_axis=np.linspace(0,2e-11,100)
+print(metropolis_thermo_shm(x_axis,20))
 
