@@ -60,9 +60,6 @@ def Transformation(f,x_axis,N):
     #Might want to add other control functions after ive finished transformation method
 
 
-x_axis=np.linspace(0,10,50)
-y_axis=np.linspace(0,10,50)
-
 #could gernerlise this by splitting up shapes into seperate shape masks, using importance smapling making points ith a different distrbution and creating a PDF to use in importnace smapling calculations
 def Monte_circle_int(radius,N):
 
@@ -78,10 +75,6 @@ def Monte_circle_int(radius,N):
     volume=prob*(radius*2)**2
     sigma=np.sqrt(prob*(1-prob)/len(random_x))
     return volume, sigma
-
-#vol, sig=Monte_circle_int(1,10)
-#print(vol, sig)
-
 
 
 def metropolis_thermo_shm(x_axis,temp):

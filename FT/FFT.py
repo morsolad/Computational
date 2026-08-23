@@ -1,6 +1,8 @@
 from cmath import exp, pi
 
 
+# Calculates a fourrier transfrom using a radix 2 algo
+#can only take data sets that have 2^n data points otheriwise padding distorts reults from padding
 def FFT(f, padding): # f is an array
     f=list(f)
     N = len(f)
@@ -31,6 +33,9 @@ def FFT_recursion(f):
     return farray
 
 
+
+
+#Calculates the discrete fourier transform
 def DFT(f):
     N=len(f)
     f_tild=[0]*(N)
