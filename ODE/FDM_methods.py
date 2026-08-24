@@ -167,3 +167,6 @@ plt.plot(xAxis,solution_2)
 plt.plot(xAxis,solution_3)
 plt.plot(xAxis,solution)
 plt.show()
+
+
+#these so far are only for 1 variable where all initval values are at the same time t 
