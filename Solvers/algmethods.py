@@ -84,47 +84,90 @@ def LU_decomp_doo(Matrix,B_matrix):
 
 
 #interative metohds
-
-def Jacobi(Matrix,bVector,N):
+#needs to be diagoanlly dominat
+def Jacobi(Matrix,bVector):
+    eps=100
 
     solution=np.zeros(len(bVector))
 
-    DMatrix = np.diag(Matrix)
-    inverseD = 1/DMatrix
-    #done this as it rekon its faster than making d a matrix and then subtracting 
-    sMatrix = np.fill_diagonal(Matrix,0)
 
-    for i in range(0,N):
-        solution= inverseD*bVector-inverseD*np.matvec(sMatrix, solution)
+    DMatrix = np.diag(Matrix)
+    diagDom=Gerschgorin(Matrix) # checking for dominance of diagnoals
+    mask= np.abs(DMatrix)<np.abs(diagDom)
+    if mask.all():
+        print("Not diag dominant")
+    
+    inverseD = 1/DMatrix    # rekon its faster than making d a matrix and then subtracting 
+
+    sMatrix=Matrix.copy()    #have to copy as to not rmove the 0s outside the functoin
+    np.fill_diagonal(sMatrix,0)
+
+    while eps>1e-14:
+        new= inverseD * (bVector - sMatrix @ solution)
+        eps=stopCrit(new,solution)
+        solution = inverseD * (bVector - sMatrix @ solution)
     return solution
 
 #efficient reperentatoin one 
 def gaussSeidelRelaxation(Matrix, bVector, N, relaxParam=1):
+    eps=100
+
     solution=np.zeros(len(bVector))
 
+
     DMatrix = np.tril(Matrix,k=-1)
-    matrixDiag=np.diag(np.diag(Matrix))
+    matrixDiag=np.diag(np.diag(Matrix)) # double to make it a diagnal matrix instead of a vector
     DMatrix+=relaxParam*matrixDiag
     SMatrix= Matrix-DMatrix
 
-    Dinverse = lower_diag(DMatrix,bVector)
 
-    for i in range(0,N):
-        rhs = bVector-np.matvec(SMatrix,solution)
-        solution=lower_diag(DMatrix,rhs)
+    while eps>1e-14:
+        rhs = bVector-SMatrix @ solution
+        new= lower_diag(DMatrix,rhs)
+        eps=stopCrit(new,solution)
+        solution=new
     return solution
 
 
 #can be used to find the smallest 
 def largestEigenvalue(Matrix):
-    vector=np.random.uniform(-1,1,len(Matrix))
 
-    for i in range(0,10):
+    vector=np.random.uniform(-1,1,len(Matrix))
+    eps=100
+    maxIterations=50000 # to precent closely packed e values causing a infinate loop
+
+    while eps>1e-14 and maxIterations!=0:
+        old=vector
         vector = Matrix@vector
         vector = vector/np.sqrt(np.dot(vector,vector))
-    eigenValue= np.dot(vector,np.matvec(Matrix,vector))
+        eps = stopCrit(vector,old)
+        maxIterations-=1
+
+    eigenValue= np.dot(vector,Matrix@vector)
 
     return eigenValue
 
 
+#dosnet work with closely packed e values 
+def allEvalues(Matrix):
 
+    size=len(Matrix)
+    Evalues=np.zeros(size)
+
+    evalueRange = np.diag(Matrix)+Gerschgorin(Matrix)
+
+
+    for i in range(0,size):
+        shift=evalueRange[i]*np.identity(size) #making idenity times shift
+        shiftMatrix=Matrix-shift
+        matrixinv = np.linalg.inv(shiftMatrix) # using this as havent made inverse finders
+        Evalues[i] = 1/largestEigenvalue(matrixinv)+evalueRange[i]
+    return Evalues
+
+
+def stopCrit(new,old):
+    return np.dot(new-old,new-old)/np.dot(old,old)
+
+def Gerschgorin(Matrix):
+    #this calculates the sums of each row andsubtracts the diag or that row
+    return np.sum(np.abs(Matrix),axis=1)-np.abs(np.diag(Matrix))
