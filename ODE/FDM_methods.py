@@ -108,12 +108,60 @@ def predictorCorrector(xAxis,initalValue):
 #when we just have a set of data for the gradient we are just doing normal integration ie dx/dt=f(t) its only f(t) as thats when we take the data we cant chnage 2 varibles at once!
 
 
+#explicit single step method, at the moment 2nd order only 
+def runegeKuttaSecond(xAxis, initalValue, alpha):
+
+    size=len(xAxis)
+    solution=np.zeros(size)
+    solution[0]=initalValue
+
+    stepsize=xAxis[1:]-xAxis[:-1]
+
+    for i in range(0, size-1):
+        graidentA= Gradientequation(xAxis[i],solution[i])
+
+        predictor = solution[i]+graidentA*stepsize[i]*alpha
+
+        gradientB = Gradientequation(xAxis[i]+alpha*stepsize[i],predictor)
+
+        solution[i+1] = solution[i]+ (1/(2*alpha))*((2*alpha-1)*graidentA+gradientB)*stepsize[i]
+    return solution
+
+
+
+def runegeKuttaFourth(xAxis, initalValue):
+
+    size=len(xAxis)
+    solution=np.zeros(size)
+    solution[0]=initalValue
+
+    stepsize=xAxis[1:]-xAxis[:-1]
+
+    for i in range(0, size-1):
+        graidentA= Gradientequation(xAxis[i],solution[i])
+
+        predictor = solution[i]+graidentA*stepsize[i]*0.5
+        gradientB = Gradientequation(xAxis[i]+0.5*stepsize[i],predictor)
+
+        corrector = solution[i]+gradientB*stepsize[i]*0.5
+        gradientC = Gradientequation(xAxis[i]+0.5*stepsize[i],corrector)
+
+        estimatedNextPoint = solution[i]+gradientC*stepsize[i]
+        gradientD = Gradientequation(xAxis[i+1],estimatedNextPoint)
+
+        solution[i+1] = solution[i]+ (1/6)*(graidentA+2*gradientB+2*gradientC+gradientD)*stepsize[i]
+    return solution
+
 
 xAxis=np.linspace(0,20,2000)
 solution=leapfrog(xAxis, 10)
 solution_2=eulerMethod(xAxis, 10)
 solution_3=AB(xAxis,10,2)
 solution_4=predictorCorrector(xAxis,10)
+solution_5= runegeKuttaSecond(xAxis, 10, 0.5)
+solution_6 = runegeKuttaFourth(xAxis, 10)
+plt.plot(xAxis,solution_6)
+plt.plot(xAxis,solution_5)
 plt.plot(xAxis, solution_4)
 plt.plot(xAxis,solution_2)
 plt.plot(xAxis,solution_3)
