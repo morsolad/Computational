@@ -10,11 +10,11 @@ def eulerMethod(xAxis,initalValue, startingPoint=0, endingPoint= None):
 
     if endingPoint == None:
         xAxis=xAxis[startingPoint:]
-        solution=np.zeros(len(xAxis))
+        solution=np.zeros([len(xAxis),len(initalValue)])
         size=len(solution)
     else:
         xAxis=xAxis[startingPoint:endingPoint]
-        solution=np.zeros(len(xAxis))
+        solution=np.zeros([len(xAxis),len(initalValue)])
         size=len(solution)
 
     solution[0]=initalValue
@@ -34,7 +34,8 @@ def eulerMethod(xAxis,initalValue, startingPoint=0, endingPoint= None):
 #instability caused by leafrogging over data points worse than lagrange polynomials
 def leapfrog(xAxis,initalValue):
     size=len(xAxis)
-    solution=np.zeros(size)
+    numVaribles = len(initalValue)
+    solution=np.zeros([size,numVaribles])
     stepSize=xAxis[1:]-xAxis[:-1]
     leap=1
     #generating the first point via eulers method
@@ -55,15 +56,19 @@ def leapfrog(xAxis,initalValue):
 def AB(xAxis, initalValue, order):
 
     size=len(xAxis)
-    solution=np.zeros(size)
-    gradientList=np.zeros(size)
+    numVaribles = len(initalValue)
+    solution=np.zeros([size,numVaribles])
+    gradientList=np.zeros([size,numVaribles])
 
 
     stepSize=xAxis[1:]-xAxis[:-1]
     leap=order-1
     #generating the first point via eulers method
     solution[0:leap+1]=eulerMethod(xAxis,initalValue,0,leap+1)
-    gradientList[0:leap+1]=Gradientequation(xAxis[0:leap+1],solution[0:leap+1])
+    print(solution[0:leap+1])
+    print(Gradientequation(xAxis[0:leap+1],solution[0:leap+1])
+)
+    gradientList[0:leap+1]=Gradientequation(xAxis[0:leap+1,np.newaxis],solution[0:leap+1]) # have to use use axis as otherise doing matrix multiplciation
 
 
     #iterating through the data 
@@ -157,12 +162,12 @@ def Gradientequation(xValue,yValue): #for multivarible yValue is a array of all 
 
 
 xAxis=np.linspace(0,20,2000)
-solution=leapfrog(xAxis, 10)
-solution_2=eulerMethod(xAxis, 10)
-solution_3=AB(xAxis,10,2)
+solution=leapfrog(xAxis, [10])
+solution_2=eulerMethod(xAxis, [10])
+solution_3=AB(xAxis,[10],2)
 solution_4=predictorCorrector(xAxis,[10])
 solution_5= runegeKuttaSecond(xAxis, [10], 0.5)
-solution_6 = runegeKuttaFourth(xAxis, [10,7])
+solution_6 = runegeKuttaFourth(xAxis, [10])
 plt.plot(xAxis,solution_6)
 plt.plot(xAxis,solution_5)
 plt.plot(xAxis, solution_4)
@@ -176,7 +181,7 @@ plt.show()
 
 
 
-def shooting(xAxis):
+def shooting(xAxis,intValues):
     #so we guess the satrting condition to try reach our know condition
     #we map the denepdnace of the ending poisitinos we find at the final time we are looking for ie v_end(v_0)
     #we use this to root find something
@@ -186,4 +191,7 @@ def shooting(xAxis):
     #use rooting finding alrogigm
     #repeat
     #using secant so need to points to start
-    initalPoint=np.random.rand(1,100,1)
+
+    initalPoint=np.random.rand(1,100,)
+
+

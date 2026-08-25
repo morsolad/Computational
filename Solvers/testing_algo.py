@@ -11,7 +11,7 @@ det=am.determent(matrix)
 Ev=am.largestEigenvalue(matrix)
 print(Ev)
 print(am.allEvalues(matrix))
-what=am.gaussSeidelRelaxation(matrix,B_matrix,50)
+what=am.gaussSeidelRelaxation(matrix,B_matrix)
 print(what)
 
 #soltution= am.Diagonal_solver(matrix, B_matrix)

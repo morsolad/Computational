@@ -74,7 +74,7 @@ def LU_decomp_doo(Matrix,B_matrix):
         for i in range(0,j+1):
             U[i,j]=Matrix[i,j]-np.dot(L[i,:i], U[:i, j])
 
-        for i in range(0,size):
+        for i in range(j+1,size):
             L[i,j]=(1/U[j,j])*(Matrix[i,j]-np.dot(L[i, :j], U[:j, j]))
 
     sol=lower_diag(L,B_matrix)
@@ -105,11 +105,11 @@ def Jacobi(Matrix,bVector):
     while eps>1e-14:
         new= inverseD * (bVector - sMatrix @ solution)
         eps=stopCrit(new,solution)
-        solution = inverseD * (bVector - sMatrix @ solution)
+        solution = new
     return solution
 
 #efficient reperentatoin one 
-def gaussSeidelRelaxation(Matrix, bVector, N, relaxParam=1):
+def gaussSeidelRelaxation(Matrix, bVector, relaxParam=1):
     eps=100
 
     solution=np.zeros(len(bVector))
