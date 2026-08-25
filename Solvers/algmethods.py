@@ -171,3 +171,82 @@ def stopCrit(new,old):
 def Gerschgorin(Matrix):
     #this calculates the sums of each row andsubtracts the diag or that row
     return np.sum(np.abs(Matrix),axis=1)-np.abs(np.diag(Matrix))
+
+
+#if we want it to run of multiple points simultenaously we will need to add array masking 
+#currently only for continious functoins
+def Bisection(Bracket):
+
+    eps=100
+    #done this so we can have an easier time vectorizing if we want to
+    BracketLeft=Bracket[:-1]
+    BracketRight = Bracket[1:]
+
+    data = Equ(Bracket)
+    dataLeft=data[:-1]
+    dataRight=data[1:]
+    #checking oposite sign of initaal bracket
+    if np.abs(dataLeft)+np.abs(dataRight)!=np.abs(dataLeft+dataRight):
+        midpoint=(BracketLeft+BracketRight)/2
+        eps=BracketLeft-BracketRight
+    else:
+        print("Not bracket")
+
+    while np.abs(eps)> 1e-14:
+        dataPoint = Equ(midpoint)
+        #EDGE CASE WE LAND ON IT
+        if dataPoint==0:
+            return midpoint
+
+        if np.abs(dataLeft)+np.abs(dataPoint)!=np.abs(dataLeft+dataPoint):
+            dataRight=dataPoint
+            BracketRight=midpoint
+            midpoint=(BracketLeft+midpoint)/2
+        else:
+            dataLeft=dataPoint
+            BracketLeft=midpoint
+            midpoint=(midpoint+BracketRight)/2
+        eps=eps/2
+    return midpoint[0] # this as its a list as we set up for vectorization but are only testing with singular
+
+#this needs an analytic solution of the derative
+def newtonRaphson(inital=0):
+    eps=100
+    while np.abs(eps)>1e-14:
+
+        value=Equ(inital)
+        grad=equGrad(inital)
+
+        temp=inital
+        inital = inital -value/grad
+
+        eps=inital-temp
+    return inital
+
+#needs two points to start so needs to use 
+def Secant(xValues):
+    eps=100
+    while eps>1e-14:
+        gradient = (Equ(xValues[1])-Equ(xValues[0]))/(xValues[1]-xValues[0])
+        newValue=xValues[1]-Equ(xValues[1])*1/gradient
+        xValues = np.append(xValues,newValue)
+        xValues = np.delete(xValues,0)
+        eps=xValues[1]-xValues[0]
+    return xValues[1]
+
+#ODE dont follow a linear path you need to calculate data from your equation one step at a time
+def Equ(value):
+    return value*np.cos(value)
+
+def equGrad(value):
+    return np.cos(value)-value*np.sin(value)
+
+
+root_2=Secant([1,1.5])
+print(root_2)
+
+root=Bisection(np.array([1,2]))
+print(root)
+
+root_3= newtonRaphson(1)
+print(root_3)
