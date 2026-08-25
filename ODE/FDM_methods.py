@@ -81,9 +81,6 @@ def AB(xAxis, initalValue, order):
     return solution
 
 #ODE dont follow a linear path you need to calculate data from your equation one step at a time
-def Gradientequation(xValue,yValue):
-    return yValue*np.cos(xValue)
-
 #not oslving the matrix equaitons as intensitve for implici
 #second order to chnage to firstust chnage the equaiton in the final itterative term
 #can make it higher order need to use AM followed by a new weighting in the final calculaiton here
@@ -91,7 +88,8 @@ def Gradientequation(xValue,yValue):
 def predictorCorrector(xAxis,initalValue):
 
     size=len(xAxis)
-    solution=np.zeros(size)
+    numVaribles = len(initalValue)
+    solution=np.zeros([size,numVaribles])
     solution[0]=initalValue
     stepSize=xAxis[1:]-xAxis[:-1]
 
@@ -112,7 +110,8 @@ def predictorCorrector(xAxis,initalValue):
 def runegeKuttaSecond(xAxis, initalValue, alpha):
 
     size=len(xAxis)
-    solution=np.zeros(size)
+    numVaribles = len(initalValue)
+    solution=np.zeros([size, numVaribles])
     solution[0]=initalValue
 
     stepsize=xAxis[1:]-xAxis[:-1]
@@ -128,13 +127,12 @@ def runegeKuttaSecond(xAxis, initalValue, alpha):
     return solution
 
 
-
-def runegeKuttaFourth(xAxis, initalValue):
+def runegeKuttaFourth(xAxis, initalValue): #works for multivairble inital value needs to be a list
 
     size=len(xAxis)
-    solution=np.zeros(size)
+    numVaribles=len(initalValue)
+    solution=np.zeros([size,numVaribles])
     solution[0]=initalValue
-
     stepsize=xAxis[1:]-xAxis[:-1]
 
     for i in range(0, size-1):
@@ -153,13 +151,18 @@ def runegeKuttaFourth(xAxis, initalValue):
     return solution
 
 
+def Gradientequation(xValue,yValue): #for multivarible yValue is a array of all the current values of the ODE varibles
+                                    # so you need to split them up according and alsoreutn the list in the right order again
+    return yValue*np.cos(xValue)
+
+
 xAxis=np.linspace(0,20,2000)
 solution=leapfrog(xAxis, 10)
 solution_2=eulerMethod(xAxis, 10)
 solution_3=AB(xAxis,10,2)
-solution_4=predictorCorrector(xAxis,10)
-solution_5= runegeKuttaSecond(xAxis, 10, 0.5)
-solution_6 = runegeKuttaFourth(xAxis, 10)
+solution_4=predictorCorrector(xAxis,[10])
+solution_5= runegeKuttaSecond(xAxis, [10], 0.5)
+solution_6 = runegeKuttaFourth(xAxis, [10,7])
 plt.plot(xAxis,solution_6)
 plt.plot(xAxis,solution_5)
 plt.plot(xAxis, solution_4)
@@ -170,3 +173,17 @@ plt.show()
 
 
 #these so far are only for 1 variable where all initval values are at the same time t 
+
+
+
+def shooting(xAxis):
+    #so we guess the satrting condition to try reach our know condition
+    #we map the denepdnace of the ending poisitinos we find at the final time we are looking for ie v_end(v_0)
+    #we use this to root find something
+
+    #pick a random strat poiny
+    #intergrate forward to your time you want 
+    #use rooting finding alrogigm
+    #repeat
+    #using secant so need to points to start
+    initalPoint=np.random.rand(1,100,1)
