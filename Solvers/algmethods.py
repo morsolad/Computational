@@ -47,6 +47,8 @@ def upper_diag(Matrix, B_vector):
 
 def determent(Matrix):
     det=0
+    if np.shape(Matrix)[0]==1:
+        return Matrix[0, 0]
     if np.shape(Matrix)[0]==2:
         return (Matrix[0,0]*Matrix[1,1]-Matrix[1,0]*Matrix[0,1])
 
@@ -57,7 +59,7 @@ def determent(Matrix):
     return det
 
 
-def cofactor_minor(Matrix,B_vector):
+def cofactor_minor(Matrix,B_vector,inverse=False):
     rows=np.shape(Matrix)[0]
     cofac=np.zeros((rows,rows))
     for i in range(rows):
@@ -69,6 +71,8 @@ def cofactor_minor(Matrix,B_vector):
     det=np.dot(cofac[0],Matrix[0])
     inverse_matrix=np.transpose(cofac*(1/det))
     Solution = np.matvec(inverse_matrix, B_vector)
+    if inverse==True:
+        return inverse_matrix
     return Solution
 
 
@@ -247,37 +251,62 @@ def Secant(xValues):
 #uses continous EQU but not EQU grad
 def newtonRaphsonMulti(inital=np.zeros(2), gradKnown=False):
     numVaribles = len(inital)
+    eps=100
     if gradKnown==False:
-        
-        initalRow = inital.reshape(1,-1)
-        data=Equ(initalRow)
-        initalMatrix = np.repeat(initalRow,numVaribles, axis=0)
-        stepMatrix = initalMatrix+1e-10*np.identity(numVaribles)
-        dataStep = Equ(stepMatrix)
-        print(data)
-        partialDiff = dataStep-data
+
+        initalRow = inital
+        while eps>1e-14:
+            #turning my different varibles into coloums so coloums represen different vairbles
+            initalRow = initalRow.reshape(1,-1)
+            #creating a matrix where vairbles are coloums and fucntion values rows
+            initalMatrix = np.repeat(initalRow,numVaribles, axis=0)
+            stepMatrix = initalMatrix+1e-10*np.identity(numVaribles)
+
+            #fucntion values are rows 
+            data=EquMulti(initalRow)
+            dataStep = EquMulti(stepMatrix)
+
+            partialDiff = (dataStep-data)/1e-10
+            jacobain=partialDiff
+            inverse=cofactor_minor(jacobain,np.zeros(numVaribles),inverse=True)
+            temp=initalRow
+            #have to transpose as maths dosnet work but initalrow is a row and inverse@data is a coloum 
+            initalRow=initalRow-(inverse@data).T #have to transpose as inital row was a row while data is output a coloum as varibles were different coloums so we need a row to show them all while functions were rows so wee ned a coloum for them then to subtract them we need to transpose 
+            eps=np.max(np.abs(initalRow-temp))
 
 
-        #gradient = df.centralDifferenceVectorized(Axis, data)
+    return initalRow
 
-    return
+
+
+# you need n equations to solve for n root findings
+import numpy as np
+
+def EquMulti(value):
+    x0 = value[:, 0]
+    x1 = value[:, 1]
+    x2 = value[:, 2]
+
+    eq1 = x1 * np.cos(x0) 
+    eq2 = x0**2 + x1**2 - 4 
+    eq3 = x2**2 + x1**2 - 4*x1
+    
+    return np.array([eq1, eq2,eq3])
 
 #thidmight be useful for multivairate interpoaltion
+
+
 
 #ODE dont follow a linear path you need to calculate data from your equation one step at a time
 def Equ(value):
     return value*np.cos(value)
-
-def EquMulti(value):
-    return value[1]*np.cos(value[0])
-
 
 def equGrad(value):
     return np.cos(value)-value*np.sin(value)
 
 
 xAxis=np.linspace(1,100,100)
-newtonRaphsonMulti(np.array([1,2]))
+print(newtonRaphsonMulti(np.array([-1,0,1])))
 
 
 root_2=Secant([1,1.5])
