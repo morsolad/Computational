@@ -1,4 +1,13 @@
+import sys
+import os
+
+# Adds the parent directory to the system path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+import Differentiation.Diff as df
+
 import numpy as np
+
 
 #function to solve Ax=b where A is a diagonal matrix
 def Diagonal_solver(Matrix,b_vector):
@@ -234,12 +243,41 @@ def Secant(xValues):
         eps=xValues[1]-xValues[0]
     return xValues[1]
 
+
+#uses continous EQU but not EQU grad
+def newtonRaphsonMulti(inital=np.zeros(2), gradKnown=False):
+    numVaribles = len(inital)
+    if gradKnown==False:
+        
+        initalRow = inital.reshape(1,-1)
+        data=Equ(initalRow)
+        initalMatrix = np.repeat(initalRow,numVaribles, axis=0)
+        stepMatrix = initalMatrix+1e-10*np.identity(numVaribles)
+        dataStep = Equ(stepMatrix)
+        print(data)
+        partialDiff = dataStep-data
+
+
+        #gradient = df.centralDifferenceVectorized(Axis, data)
+
+    return
+
+#thidmight be useful for multivairate interpoaltion
+
 #ODE dont follow a linear path you need to calculate data from your equation one step at a time
 def Equ(value):
     return value*np.cos(value)
 
+def EquMulti(value):
+    return value[1]*np.cos(value[0])
+
+
 def equGrad(value):
     return np.cos(value)-value*np.sin(value)
+
+
+xAxis=np.linspace(1,100,100)
+newtonRaphsonMulti(np.array([1,2]))
 
 
 root_2=Secant([1,1.5])
