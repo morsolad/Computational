@@ -249,43 +249,42 @@ def Secant(xValues):
 
 
 #uses continous EQU but not EQU grad
-def newtonRaphsonMulti(inital=np.zeros(2), gradKnown=False):
+def newtonRaphsonMulti(inital, gradKnown=False):
     numVaribles = len(inital)
     eps=100
-    if gradKnown==False:
 
+    if gradKnown==False:
         initalRow = inital
         while eps>1e-14:
-            #turning my different varibles into coloums so coloums represen different vairbles
-            initalRow = initalRow.reshape(1,-1)
-            #creating a matrix where vairbles are coloums and fucntion values rows
-            initalMatrix = np.repeat(initalRow,numVaribles, axis=0)
-            stepMatrix = initalMatrix+1e-10*np.identity(numVaribles)
+            data=EquMulti(initalRow) # passed in as an array where each element is a different varible
+ 
+            stepMatrix = initalRow+1e-10*np.identity(numVaribles) # This works as inital row is an array and pyhton broadcasting adds the array to evey row of the matrix
+            dataStep = EquMulti(stepMatrix) # passed in as a matrix where each coloum is a vairbale and rows are the set of them with one chnaged
+                                            # This is output as a array where each elemnt is a different equatinon
 
-            #fucntion values are rows 
-            data=EquMulti(initalRow)
-            dataStep = EquMulti(stepMatrix)
+            jacobain = (dataStep-data[:,None])/1e-10# data step is a matrix where row rpesentes equation an coloum vairble so we have to make it a colum vector so that it subtracts from each coloum and not each row 
+                                                    #python broadcasting subtracts it from every coloum
 
-            partialDiff = (dataStep-data)/1e-10
-            jacobain=partialDiff
-            inverse=cofactor_minor(jacobain,np.zeros(numVaribles),inverse=True)
+            #have to pass in random b vector so equaiton works
+            step = LU_decomp_doo(jacobain, -data)+initalRow
+
             temp=initalRow
-            #have to transpose as maths dosnet work but initalrow is a row and inverse@data is a coloum 
-            initalRow=initalRow-(inverse@data).T #have to transpose as inital row was a row while data is output a coloum as varibles were different coloums so we need a row to show them all while functions were rows so wee ned a coloum for them then to subtract them we need to transpose 
+            initalRow = step                                              # before you had data as a coloum vector so it was output a coloum vector but inital row was just an array so when subtracting youd do funky stuff
             eps=np.max(np.abs(initalRow-temp))
 
 
     return initalRow
-
+#so you can go two ways really proper coloum vectors and matrix multiplcaitions or use arrays as rows and coloums depending on contect
 
 
 # you need n equations to solve for n root findings
 import numpy as np
 
 def EquMulti(value):
-    x0 = value[:, 0]
-    x1 = value[:, 1]
-    x2 = value[:, 2]
+    x0,x1,x2 = value.T
+    # have to use .T here as othwrise x0 ect would tkae the rows wihchi would mix togeather different varibles
+    #.T on a array does nothing so  it stil pulls each element out on its own for that
+    #before you were indivudully going between each coloum taking all rows 
 
     eq1 = x1 * np.cos(x0) 
     eq2 = x0**2 + x1**2 - 4 
@@ -306,7 +305,7 @@ def equGrad(value):
 
 
 xAxis=np.linspace(1,100,100)
-print(newtonRaphsonMulti(np.array([-1,0,1])))
+print(newtonRaphsonMulti(np.array([2,2,1])))
 
 
 root_2=Secant([1,1.5])
