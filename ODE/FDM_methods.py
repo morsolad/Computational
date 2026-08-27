@@ -66,7 +66,7 @@ def AB(gradient_func, xAxis, initalValue, order):
     leap=order-1
     #generating the first point via eulers method
     solution[0:leap+1]=runegeKuttaFourth(gradient_func, xAxis[0:leap+1], initalValue)
-    gradientList[0:leap+1]=gradient_func(xAxis[0:leap+1],solution[0:leap+1]) # have to use use axis as otherise doing matrix multiplciation
+    gradientList[0:leap+1]=gradient_func(xAxis[0:leap+1],solution[0:leap+1]).T # have to use use axis as otherise doing matrix multiplciation
 
 
     #iterating through the data 
@@ -111,7 +111,6 @@ def predictorCorrector(gradient_func, xAxis,initalValue):
 
 #explicit single step method, at the moment 2nd order only 
 def runegeKuttaSecond(gradient_func, xAxis, initalValue, alpha):
-    print(alpha)
     size=len(xAxis)
     numVaribles = len(initalValue)
     solution=np.zeros([size, numVaribles])
@@ -215,9 +214,9 @@ def Gradientequation(xValue,yValue):
     # u is position, v is velocity
     du_dx = v
     # We subtract the damping term based on velocity
-    dv_dx = -u - damping * v 
+    dv_dx = -u 
     
-    return np.array([du_dx, dv_dx]).T
+    return np.array([du_dx, dv_dx])
 
 
 

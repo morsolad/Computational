@@ -291,7 +291,7 @@ def EquMulti(value):
     eq3 = x2**2 + x1**2 - 4*x1
     
     return np.array([eq1, eq2,eq3])
-
+#This right now when putting in a array reutnrs a array with the equation outputs for matriceies it reutns a matrix with funcitons as rows and time stpes as coloums
 #thidmight be useful for multivairate interpoaltion
 
 
